@@ -3,20 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b1220">
+  <meta name="theme-color" content="#22303c">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>Sparky IA 24/7</title>
   <style>
     :root {
-      --verde: #16a34a;
-      --verde-oscuro: #15803d;
-      --burbuja-usuario: #d9fdd3;
-      --burbuja-bot: #ffffff;
-      --fondo-chat: #efeae2;
-      --texto: #111827;
-      --texto-suave: #6b7280;
+      --azul-oscuro: #22303c;
+      --fondo-chat: #e6ebf0;
+      --fondo-barra: #f0f2f5;
+      --burbuja-usuario: #dcf8c6;
+      --turquesa: #14b8a6;
+      --turquesa-oscuro: #0d9488;
+      --texto: #22303c;
+      --texto-suave: #8b95a5;
+      --borde: #d7dde4;
     }
 
     * { box-sizing: border-box; }
@@ -28,7 +30,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
         "Helvetica Neue", Arial, sans-serif;
       color: var(--texto);
-      background: #0b1220;
+      background: #101820;
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -55,76 +57,50 @@
       position: relative;
     }
 
-    /* ---------- Encabezado oscuro ---------- */
+    /* ---------- Encabezado ---------- */
     .topbar {
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
-      background: linear-gradient(180deg, #0b1220 0%, #111c33 100%);
-      color: #f9fafb;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, .25);
+      padding: calc(14px + env(safe-area-inset-top)) 16px 14px;
+      background: var(--azul-oscuro);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(16, 24, 32, .18);
       z-index: 2;
     }
 
     .avatar {
-      width: 42px;
-      height: 42px;
+      width: 44px;
+      height: 44px;
       flex: none;
       border-radius: 50%;
       display: grid;
       place-items: center;
-      font-size: 21px;
-      background: linear-gradient(135deg, #22c55e, #0d9488);
-      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .15);
+      background: var(--turquesa);
+      color: #fff;
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .12);
+    }
+
+    .icono-robot {
+      width: 24px;
+      height: 24px;
+      display: block;
     }
 
     .who { flex: 1; min-width: 0; }
 
     .who h1 {
       margin: 0;
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 700;
       letter-spacing: .2px;
+      color: #fff;
     }
 
     .estado {
-      margin: 2px 0 0;
-      font-size: 12px;
-      color: #a7f3d0;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .punto {
-      width: 7px;
-      height: 7px;
-      flex: none;
-      border-radius: 50%;
-      background: #22c55e;
-      box-shadow: 0 0 0 2px rgba(34, 197, 94, .25);
-      animation: latido 2.4s infinite;
-    }
-
-    .badge {
-      flex: none;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: .5px;
-      padding: 5px 9px;
-      border-radius: 999px;
-      color: #86efac;
-      background: rgba(34, 197, 94, .16);
-      border: 1px solid rgba(34, 197, 94, .35);
-    }
-
-    @keyframes latido {
-      0%, 100% { opacity: 1; }
-      50% { opacity: .45; }
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      color: #b9c3cc;
     }
 
     /* ---------- Conversación ---------- */
@@ -132,53 +108,57 @@
       flex: 1;
       overflow-y: auto;
       overscroll-behavior: contain;
-      padding: 14px 12px 6px;
+      padding: 16px 12px 8px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      background-color: var(--fondo-chat);
-      background-image:
-        radial-gradient(rgba(17, 24, 39, .045) 1px, transparent 1px),
-        radial-gradient(rgba(17, 24, 39, .03) 1px, transparent 1px);
-      background-size: 22px 22px, 22px 22px;
-      background-position: 0 0, 11px 11px;
+      gap: 12px;
+      background: var(--fondo-chat);
       scroll-behavior: smooth;
-    }
-
-    .dia {
-      align-self: center;
-      font-size: 11px;
-      color: #4b5563;
-      background: rgba(255, 255, 255, .75);
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin: 2px 0 8px;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, .06);
     }
 
     .fila {
       display: flex;
-      flex-direction: column;
-      max-width: 86%;
+      align-items: flex-end;
+      gap: 8px;
+      max-width: 88%;
       animation: aparecer .18s ease-out;
     }
 
-    .fila.usuario { align-self: flex-end; align-items: flex-end; }
-    .fila.bot { align-self: flex-start; align-items: flex-start; }
+    .fila.bot { align-self: flex-start; }
+    .fila.usuario { align-self: flex-end; justify-content: flex-end; }
+
+    /* El avatar solo abre un grupo de mensajes del bot */
+    .fila.bot + .fila.bot .avatar-mini { display: none; }
 
     @keyframes aparecer {
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: none; }
     }
 
+    .contenido {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
     .burbuja {
-      padding: 8px 12px 7px;
-      border-radius: 14px;
+      position: relative;
+      padding: 9px 12px 20px;
+      border-radius: 16px;
       font-size: 15px;
       line-height: 1.45;
-      white-space: pre-wrap;
       overflow-wrap: anywhere;
-      box-shadow: 0 1px 1px rgba(0, 0, 0, .08);
+      box-shadow: 0 1px 2px rgba(34, 48, 60, .07);
+    }
+
+    .bot .burbuja {
+      background: #fff;
+      border-bottom-left-radius: 5px;
+    }
+
+    .usuario .burbuja {
+      background: var(--burbuja-usuario);
+      border-bottom-right-radius: 5px;
     }
 
     .burbuja strong { font-weight: 700; }
@@ -186,22 +166,40 @@
     .burbuja code {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 13px;
-      background: rgba(17, 24, 39, .07);
+      background: rgba(34, 48, 60, .07);
       padding: 1px 4px;
       border-radius: 4px;
     }
 
-    .bot .burbuja { background: var(--burbuja-bot); border-top-left-radius: 4px; }
-    .usuario .burbuja { background: var(--burbuja-usuario); border-top-right-radius: 4px; }
-
     .meta {
+      position: absolute;
+      right: 10px;
+      bottom: 5px;
       font-size: 10px;
+      line-height: 1;
+      font-weight: 500;
       color: var(--texto-suave);
-      margin: 3px 5px 2px;
+    }
+
+    .avatar-mini {
+      width: 28px;
+      height: 28px;
+      flex: none;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--turquesa);
+      color: #fff;
+      margin-bottom: 2px;
+    }
+
+    .avatar-mini .icono-robot {
+      width: 16px;
+      height: 16px;
     }
 
     /* Indicador de "escribiendo..." */
-    .indicador {
+    .burbuja.indicador {
       display: inline-flex;
       align-items: center;
       gap: 4px;
@@ -212,7 +210,7 @@
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: #9ca3af;
+      background: #9aa6b2;
       animation: saltar 1.2s infinite;
     }
 
@@ -224,65 +222,66 @@
       30% { transform: translateY(-4px); opacity: 1; }
     }
 
-    /* ---------- Acciones rápidas ---------- */
-    .rapidas {
+    /* ---------- Botones inferiores ---------- */
+    .acciones {
       display: flex;
       gap: 8px;
-      overflow-x: auto;
-      padding: 8px 12px 4px;
-      scrollbar-width: none;
+      padding: 10px 12px 6px;
       background: var(--fondo-chat);
     }
 
-    .rapidas::-webkit-scrollbar { display: none; }
-
-    .rapidas button {
-      flex: none;
-      border: 1px solid rgba(22, 163, 74, .35);
-      background: rgba(255, 255, 255, .92);
-      color: #166534;
+    .acciones button {
+      flex: 1 1 0;
+      min-width: 0;
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--texto);
       font: inherit;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
-      padding: 8px 12px;
-      border-radius: 999px;
+      padding: 10px 4px;
+      white-space: nowrap;
       cursor: pointer;
       transition: background .15s, transform .1s;
     }
 
-    .rapidas button:active {
-      transform: scale(.97);
-      background: #dcfce7;
+    .acciones button:active {
+      transform: scale(.98);
+      background: #f5f7f9;
     }
 
-    /* ---------- Campo de texto ---------- */
+    /* ---------- Barra de texto ---------- */
     .composer {
       display: flex;
       align-items: flex-end;
       gap: 8px;
       padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
-      background: #f7f7f5;
-      border-top: 1px solid rgba(17, 24, 39, .08);
+      background: var(--fondo-barra);
+      border-top: 1px solid #e1e5ea;
     }
 
     #input {
       flex: 1;
       resize: none;
-      border: 1px solid #d6d3cd;
+      border: 1px solid #e3e7ec;
       border-radius: 22px;
       background: #fff;
-      padding: 11px 15px;
+      padding: 11px 16px;
       font: inherit;
       font-size: 15px;
       line-height: 1.35;
       max-height: 120px;
       outline: none;
+      color: var(--texto);
       transition: border-color .15s, box-shadow .15s;
     }
 
+    #input::placeholder { color: #9aa4b0; }
+
     #input:focus {
-      border-color: var(--verde);
-      box-shadow: 0 0 0 3px rgba(22, 163, 74, .14);
+      border-color: var(--turquesa);
+      box-shadow: 0 0 0 3px rgba(20, 184, 166, .15);
     }
 
     #enviar {
@@ -294,12 +293,13 @@
       display: grid;
       place-items: center;
       color: #fff;
-      background: linear-gradient(135deg, #22c55e, var(--verde-oscuro));
-      box-shadow: 0 3px 8px rgba(21, 128, 61, .35);
+      background: var(--turquesa);
+      box-shadow: 0 3px 8px rgba(13, 148, 136, .3);
       cursor: pointer;
-      transition: transform .1s, opacity .15s;
+      transition: transform .1s, opacity .15s, background .15s;
     }
 
+    #enviar:hover { background: var(--turquesa-oscuro); }
     #enviar:active { transform: scale(.94); }
     #enviar:disabled { opacity: .5; cursor: default; }
     #enviar svg { width: 20px; height: 20px; fill: currentColor; }
@@ -310,16 +310,21 @@
         display: grid;
         place-items: center;
         padding: 20px;
-        background: radial-gradient(1200px 600px at 50% 0%, #13233f, #070b14 70%);
+        background: radial-gradient(900px 500px at 50% 0%, #263645, #101820 75%);
       }
 
       .app {
         height: min(100dvh - 40px, 880px);
         border-radius: 22px;
         box-shadow:
-          0 30px 80px rgba(0, 0, 0, .55),
-          0 0 0 1px rgba(255, 255, 255, .08);
+          0 30px 80px rgba(0, 0, 0, .5),
+          0 0 0 1px rgba(255, 255, 255, .06);
       }
+    }
+
+    @media (max-width: 360px) {
+      .acciones button { font-size: 11px; padding: 9px 3px; }
+      .fila { max-width: 92%; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -332,34 +337,54 @@
   </style>
 </head>
 <body>
+  <!-- Ícono de robot reutilizable -->
+  <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+    <symbol id="robot" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4.5" y="8" width="15" height="11.5" rx="3.2"/>
+      <path d="M12 8V5.4"/>
+      <circle cx="12" cy="4.3" r="1.1" fill="currentColor" stroke="none"/>
+      <circle cx="9.1" cy="13" r="1.1" fill="currentColor" stroke="none"/>
+      <circle cx="14.9" cy="13" r="1.1" fill="currentColor" stroke="none"/>
+      <path d="M9.3 16.3h5.4"/>
+      <path d="M2 12.6v2.6M22 12.6v2.6"/>
+    </symbol>
+  </svg>
+
   <div class="app">
     <header class="topbar">
-      <div class="avatar" aria-hidden="true">⚡</div>
+      <div class="avatar" aria-hidden="true">
+        <svg class="icono-robot" viewBox="0 0 24 24"><use href="#robot"></use></svg>
+      </div>
       <div class="who">
         <h1>Sparky IA 24/7</h1>
-        <p class="estado"><span class="punto" aria-hidden="true"></span>En línea · responde al instante</p>
+        <p class="estado">En línea</p>
       </div>
-      <span class="badge">24/7</span>
     </header>
 
     <main id="chat" class="chat" aria-live="polite" aria-label="Conversación con Sparky">
-      <div class="dia">Hoy</div>
       <div class="fila bot">
-        <div class="burbuja">¡Hola! Soy <strong>Sparky</strong> ⚡ Tu asistente amigable, disponible 24/7. ¿En qué te ayudo hoy?</div>
-        <span class="meta">Sparky · ahora</span>
+        <div class="avatar-mini" aria-hidden="true">
+          <svg class="icono-robot" viewBox="0 0 24 24"><use href="#robot"></use></svg>
+        </div>
+        <div class="contenido">
+          <div class="burbuja">
+            ¡Hola! Soy <strong>Sparky</strong> ⚡ Tu asistente amigable, disponible 24/7. ¿En qué te ayudo hoy?
+            <span class="meta" data-hora>Ahora</span>
+          </div>
+        </div>
       </div>
     </main>
 
-    <div class="rapidas" aria-label="Acciones rápidas">
-      <button type="button" data-texto="¿Qué puedes hacer?">✨ ¿Qué puedes hacer?</button>
-      <button type="button" data-texto="Dame una idea creativa para un proyecto">💡 Dame una idea</button>
-      <button type="button" data-texto="Explícame algo difícil con palabras simples">🧩 Explícame algo</button>
-      <button type="button" data-texto="Escríbeme un mensaje corto y amable para saludar">👋 Saludo listo</button>
+    <div class="acciones" aria-label="Acciones rápidas">
+      <button type="button">📅 Ver Tareas</button>
+      <button type="button">⚡ Nueva Tarea</button>
+      <button type="button">☰ Menú</button>
     </div>
 
     <form id="formulario" class="composer">
       <label for="input" class="sr-only">Mensaje para Sparky</label>
-      <textarea id="input" rows="1" placeholder="Escribe un mensaje…" enterkeyhint="send" autocomplete="off"></textarea>
+      <textarea id="input" rows="1" placeholder="Mensaje" enterkeyhint="send" autocomplete="off"></textarea>
       <button id="enviar" type="submit" aria-label="Enviar mensaje">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg>
       </button>
@@ -372,14 +397,18 @@
       const formulario = document.getElementById('formulario');
       const input = document.getElementById('input');
       const boton = document.getElementById('enviar');
-      const rapidas = document.querySelectorAll('.rapidas button');
       const historial = [];
       const MAX_HISTORIAL = 20;
+      const ROBOT = '<svg class="icono-robot" viewBox="0 0 24 24" aria-hidden="true"><use href="#robot"></use></svg>';
       let enviando = false;
 
       const ahora = () => new Date().toLocaleTimeString('es-PE', {
         hour: '2-digit',
         minute: '2-digit'
+      });
+
+      document.querySelectorAll('[data-hora]').forEach(function (marca) {
+        marca.textContent = ahora();
       });
 
       function escapar(texto) {
@@ -394,9 +423,23 @@
           .replace(/\n/g, '<br>');
       }
 
+      function crearAvatar() {
+        const avatar = document.createElement('div');
+        avatar.className = 'avatar-mini';
+        avatar.setAttribute('aria-hidden', 'true');
+        avatar.innerHTML = ROBOT;
+        return avatar;
+      }
+
       function agregar(texto, quien) {
         const fila = document.createElement('div');
         fila.className = 'fila ' + quien;
+        if (quien === 'bot') {
+          fila.appendChild(crearAvatar());
+        }
+
+        const contenido = document.createElement('div');
+        contenido.className = 'contenido';
 
         const burbuja = document.createElement('div');
         burbuja.className = 'burbuja';
@@ -408,9 +451,11 @@
 
         const meta = document.createElement('span');
         meta.className = 'meta';
-        meta.textContent = (quien === 'bot' ? 'Sparky' : 'Tú') + ' · ' + ahora();
+        meta.textContent = ahora();
+        burbuja.appendChild(meta);
 
-        fila.append(burbuja, meta);
+        contenido.appendChild(burbuja);
+        fila.appendChild(contenido);
         chat.appendChild(fila);
         chat.scrollTop = chat.scrollHeight;
         return fila;
@@ -419,8 +464,14 @@
       function mostrarEscribiendo() {
         const fila = document.createElement('div');
         fila.className = 'fila bot';
-        fila.innerHTML = '<div class="burbuja indicador" role="status" aria-label="Sparky está escribiendo">' +
+        fila.appendChild(crearAvatar());
+
+        const contenido = document.createElement('div');
+        contenido.className = 'contenido';
+        contenido.innerHTML = '<div class="burbuja indicador" role="status" aria-label="Sparky está escribiendo">' +
           '<span></span><span></span><span></span></div>';
+
+        fila.appendChild(contenido);
         chat.appendChild(fila);
         chat.scrollTop = chat.scrollHeight;
         return fila;
@@ -482,12 +533,6 @@
           evento.preventDefault();
           enviar(input.value);
         }
-      });
-
-      rapidas.forEach(function (chip) {
-        chip.addEventListener('click', function () {
-          enviar(chip.dataset.texto);
-        });
       });
 
       autoAltura();

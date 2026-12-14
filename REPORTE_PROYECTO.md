@@ -16,10 +16,15 @@ Decisiones de diseño:
 - **Memoria de conversación:** el navegador envía un historial corto; el servidor
   lo normaliza al formato que exige Gemini (turnos alternados `user`/`model` que
   empiezan por `user`), fusionando turnos consecutivos y limitándolo a 20.
-- **Interfaz tipo app de mensajería:** encabezado oscuro con el nombre
-  “Sparky IA 24/7”, estado “En línea”, insignia 24/7, burbujas verde claro para
-  el usuario y blancas para el bot, acciones rápidas sobre el campo de texto,
-  indicador de “escribiendo…”, textarea autoajustable y diseño responsivo.
+- **Interfaz tipo app de mensajería:** encabezado azul grisáceo oscuro
+  (`#22303c`) con avatar circular turquesa y robot SVG blanco, título
+  “Sparky IA 24/7” y estado “En línea” en gris claro; fondo de chat gris azulado
+  suave (`#e6ebf0`); burbujas blancas para Sparky (con mini avatar de robot al
+  inicio de cada grupo) y verde pastel (`#dcf8c6`) para el usuario, con la hora
+  en gris abajo a la derecha; tres botones rectangulares (Ver Tareas, Nueva
+  Tarea, Menú) sobre la barra de escritura gris (`#f0f2f5`) con campo blanco
+  “Mensaje” y botón circular turquesa; indicador de “escribiendo…”, textarea
+  autoajustable y diseño responsivo.
 - **Safe Area:** se usa `viewport-fit=cover` y `env(safe-area-inset-top/bottom)`
   para que el contenido nunca invada la barra de estado ni la navegación.
 - **Robustez:** mensajes vacíos o JSON inválido devuelven 400; fallos del motor
