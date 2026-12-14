@@ -168,7 +168,13 @@
 
     .burbuja {
       position: relative;
-      padding: 8px 11px 19px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 2px 8px;
+      min-width: 0;
+      max-width: 100%;
+      padding: 8px 11px 7px;
       border-radius: 14px;
       font-size: 15px;
       line-height: 1.42;
@@ -176,11 +182,23 @@
       box-shadow: 0 1px 1px rgba(60, 55, 45, .08);
     }
 
+    .texto-burbuja {
+      min-width: 0;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+    .msg.user .texto-burbuja,
+    .usuario .texto-burbuja {
+      white-space: pre-wrap;
+    }
+
     .bot .burbuja {
       background: var(--burbuja-bot);
       border-bottom-left-radius: 4px;
     }
 
+    .msg.user .burbuja,
     .usuario .burbuja {
       background: var(--burbuja-usuario);
       border-bottom-right-radius: 4px;
@@ -197,18 +215,20 @@
     }
 
     .meta {
-      position: absolute;
-      right: 9px;
-      bottom: 5px;
       display: inline-flex;
       align-items: center;
       gap: 3px;
+      margin-left: auto;
+      flex: none;
       font-size: 10px;
-      line-height: 1;
+      line-height: 1.2;
       font-weight: 500;
       color: var(--texto-suave);
+      white-space: nowrap;
+      user-select: none;
     }
 
+    .msg.user .meta,
     .usuario .meta { color: var(--meta-usuario); }
 
     .check {
@@ -426,13 +446,13 @@
 
     <main id="chat" class="chat" aria-live="polite" aria-label="Conversación con Sparky">
       <div class="today">Today</div>
-      <div class="fila bot">
+      <div class="fila bot msg">
         <div class="avatar-mini" aria-hidden="true">
           <svg class="icono-robot" viewBox="0 0 24 24"><use href="#robot"></use></svg>
         </div>
         <div class="contenido">
           <div class="burbuja">
-            Sparky
+            <span class="texto-burbuja">Hola, soy Sparky ⚡ En qué te ayudo hoy?</span>
             <span class="meta" data-hora>Ahora</span>
           </div>
         </div>
@@ -440,9 +460,9 @@
     </main>
 
     <div class="acciones" aria-label="Acciones rápidas">
-      <button type="button">📅 Ver Tareas</button>
-      <button type="button">⚡ Nueva Tarea</button>
-      <button type="button">☰ Menu</button>
+      <button type="button" data-accion="Ver tareas">📅 Ver Tareas</button>
+      <button type="button" data-accion="Nueva tarea">⚡ Nueva Tarea</button>
+      <button type="button" data-accion="Menu">☰ Menu</button>
     </div>
 
     <form id="formulario" class="composer">
@@ -471,10 +491,29 @@
       const formulario = document.getElementById('formulario');
       const input = document.getElementById('input');
       const boton = document.getElementById('enviar');
+      const botonesAccion = document.querySelectorAll('.acciones button[data-accion]');
       const historial = [];
       const MAX_HISTORIAL = 20;
       const ROBOT = '<svg class="icono-robot" viewBox="0 0 24 24" aria-hidden="true"><use href="#robot"></use></svg>';
+      const CLAVE_SESION = 'sparky_session_id';
       let enviando = false;
+
+      function obtenerSessionId() {
+        try {
+          let id = localStorage.getItem(CLAVE_SESION);
+          if (!id) {
+            id = (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function')
+              ? crypto.randomUUID()
+              : 'sp-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+            localStorage.setItem(CLAVE_SESION, id);
+          }
+          return id;
+        } catch (e) {
+          return 'sp-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+        }
+      }
+
+      const sessionId = obtenerSessionId();
 
       const ahora = () => new Date().toLocaleTimeString('es-PE', {
         hour: '2-digit',
@@ -507,7 +546,7 @@
 
       function agregar(texto, quien) {
         const fila = document.createElement('div');
-        fila.className = 'fila ' + quien;
+        fila.className = 'fila ' + quien + ' msg ' + (quien === 'usuario' ? 'user' : 'bot');
         if (quien === 'bot') {
           fila.appendChild(crearAvatar());
         }
@@ -517,11 +556,15 @@
 
         const burbuja = document.createElement('div');
         burbuja.className = 'burbuja';
+
+        const textoNodo = document.createElement('span');
+        textoNodo.className = 'texto-burbuja';
         if (quien === 'bot') {
-          burbuja.innerHTML = formatear(texto);
+          textoNodo.innerHTML = formatear(texto);
         } else {
-          burbuja.textContent = texto;
+          textoNodo.textContent = texto;
         }
+        burbuja.appendChild(textoNodo);
 
         const meta = document.createElement('span');
         meta.className = 'meta';
@@ -568,6 +611,7 @@
 
         enviando = true;
         boton.disabled = true;
+        botonesAccion.forEach((btn) => { btn.disabled = true; });
         agregar(texto, 'usuario');
         historial.push({ rol: 'usuario', texto: texto });
         input.value = '';
@@ -580,6 +624,7 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               mensaje: texto,
+              session_id: sessionId,
               historial: historial.slice(0, -1)
             })
           });
@@ -598,6 +643,7 @@
           indicador.remove();
           enviando = false;
           boton.disabled = false;
+          botonesAccion.forEach((btn) => { btn.disabled = false; });
           input.focus();
         }
       }
@@ -613,6 +659,12 @@
           evento.preventDefault();
           enviar(input.value);
         }
+      });
+
+      botonesAccion.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          enviar(btn.getAttribute('data-accion'));
+        });
       });
 
       document.getElementById('emoji').addEventListener('click', function () {

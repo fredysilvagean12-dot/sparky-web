@@ -1,89 +1,80 @@
-# REPORTE DEL PROYECTO — Sparky IA 24/7
+# REPORTE DEL PROYECTO — Sparky
 
 ## 1. Resumen de creación
 
-Se construyó una aplicación web de chat llamada **Sparky IA 24/7** sobre Flask,
-conectada al mismo motor de IA que ya usaba el proyecto `mi-ia-avatar`: **Gemini
-por REST** (`generativelanguage.googleapis.com`), reutilizando `GEMINI_API_KEY` y
-`GEMINI_MODEL` desde un archivo `.env` local (nunca versionado).
+Se construyó la aplicación web de chat y gestión de tareas **Sparky** sobre Flask,
+conectada a **Gemini por REST** (`generativelanguage.googleapis.com`) para
+conversación inteligente y a **Supabase por REST** (`/rest/v1/tareas`) usando
+`requests` para persistir tareas reales separadas por usuario mediante
+`session_id`.
 
 Decisiones de diseño:
 
-- **Backend mínimo y directo:** `GET /` entrega la interfaz y `POST /chat` recibe
-  `{"mensaje": "..."}` y devuelve `{"respuesta": "..."}`.
-- **Personalidad propia:** Sparky responde en español cálido, con tono amigable,
-  conciso y sin inventar datos.
-- **Memoria de conversación:** el navegador envía un historial corto; el servidor
-  lo normaliza al formato que exige Gemini (turnos alternados `user`/`model` que
-  empiezan por `user`), fusionando turnos consecutivos y limitándolo a 20.
-- **Interfaz tipo app de mensajería clásica:** encabezado azul pizarra
-  (`#486888`) con flecha atrás, avatar circular oscuro con robot de ojos
-  celestes, título “Sparky” en blanco, lupa y menú de tres puntos; fondo del
-  chat en degradado crema/arena (`#ede9df` → `#dcd7c9`) con píldora “Today”;
-  burbujas verdes pálidas (`#e2ffc7`) para el usuario con hora y doble check, y
-  blancas para Sparky con mini avatar de robot y hora; tres botones rápidos
-  blancos con borde gris (`border-radius: 10px`); barra inferior clara
-  (`#f7f7f7`) con clip, campo “Mensaje”, emoji y enviar (`➤`) en azul pizarra;
-  indicador de “escribiendo…”, textarea autoajustable y diseño responsivo.
-- **Safe Area:** se usa `viewport-fit=cover` y `env(safe-area-inset-top/bottom)`
-  para que el contenido nunca invada la barra de estado ni la navegación.
-- **Robustez:** mensajes vacíos o JSON inválido devuelven 400; fallos del motor
-  devuelven 502 con un mensaje claro, y el detalle queda en los logs del servidor.
+- **Backend directo:** `GET /` entrega la interfaz y `POST /chat` recibe
+  `{"mensaje": "...", "session_id": "...", "historial": [...]}` y devuelve
+  `{"respuesta": "..."}`.
+- **Personalidad limpia (`Sparky`):** El prompt de sistema identifica al asistente
+  únicamente como **Sparky**, en español cálido, conciso y sin inventar datos.
+- **Separación por usuario (`session_id`):** Cada navegador genera y guarda un
+  `session_id` único en `localStorage` (`sparky_session_id`) y lo envía en cada
+  `POST /chat`. Todas las consultas, inserciones, actualizaciones y eliminaciones
+  en Supabase filtran estrictamente por `session_id`.
+- **Gestión real de tareas en Supabase:**
+  - **📅 Ver Tareas:** Consulta `GET /rest/v1/tareas` por `session_id` ordenado
+    por `creada_en.asc,id.asc` y devuelve la lista numerada (`⬜` / `✅`).
+  - **⚡ Nueva Tarea:** Solicita descripción y hora al usuario y, en el
+    siguiente mensaje (o de forma directa con `nueva tarea: ...`), inserta en
+    `POST /rest/v1/tareas`.
+  - **Completar / Borrar:** `completar tarea N` (`PATCH`) y `borrar tarea N`
+    (`DELETE`) operan sobre el registro real en Supabase validando índice y
+    `session_id`.
+  - **☰ Menu:** Muestra una guía clara de todas las funciones de Sparky.
+- **Interfaz corregida:** Mensaje inicial `"Hola, soy Sparky ⚡ En qué te ayudo hoy?"`
+  y burbujas (`.msg.user` / `.burbuja`) maquetadas con Flexbox (`flex-wrap: wrap`)
+  para que el texto nunca se monte sobre la hora ni el doble check (`✓✓`), tanto
+  en mensajes cortos como largos.
+- **Safe Area:** `viewport-fit=cover` y `env(safe-area-inset-top/bottom)` para
+  respetar barra de estado y navegación móvil.
 
 ## 2. Arquitectura y carpetas
 
 ```
 sparky-web/
-├── app.py                      # Servidor Flask + conexión con Gemini REST
+├── app.py                      # Servidor Flask + Gemini REST + Supabase REST
 ├── templates/
-│   └── index.html              # Interfaz de chat (HTML + CSS + JS en un archivo)
+│   └── index.html              # Interfaz de chat, session_id y acciones rápidas
 ├── requirements.txt            # Flask, gunicorn y requests
 ├── .env                        # Claves locales (NO se versiona)
 ├── .env.example                # Plantilla de variables de entorno
 ├── .gitignore                  # Excluye .env, __pycache__, logs
-├── .github/workflows/build.yml  # Validación automática en GitHub Actions
+├── .github/workflows/build.yml # Validación automática en GitHub Actions
 ├── sparky.log                  # Log del servidor local (no se versiona)
 ├── REPORTE_PROYECTO.md         # Este documento
 └── ESTADO.md                   # Estado del proyecto y siguiente paso
 ```
 
-Módulos de `app.py`:
+Módulos principales de `app.py`:
 
 | Bloque | Función |
 | --- | --- |
 | `cargar_env()` | Lee `.env` sin dependencias externas. |
-| `normalizar_historial()` | Adapta el historial del navegador a Gemini. |
-| `preguntar_a_sparky()` | Llama al motor Gemini y extrae la respuesta. |
-| `GET /` | Sirve `templates/index.html`. |
-| `POST /chat` | Valida el mensaje y devuelve la respuesta de Sparky. |
+| `headers_supabase()` | Construye cabeceras REST (`apikey` y `Bearer` si aplica). |
+| `obtener_tareas()` / `crear_tarea()` | Consulta e inserta tareas en Supabase. |
+| `actualizar_tarea_completada()` / `eliminar_tarea()` | Completa o borra tareas filtrando por `id` y `session_id`. |
+| `manejar_comando_tareas()` | Resuelve `Ver Tareas`, `Nueva Tarea`, `completar tarea N`, `borrar tarea N` y `Menu`. |
+| `preguntar_a_sparky()` | Llama a Gemini REST con historial normalizado. |
+| `GET /` y `POST /chat` | Sirve el frontend y procesa mensajes/comandos. |
 
 ## 3. Códigos y librerías utilizadas
 
-- **Python 3 + Flask 3.1**: servidor web y plantillas Jinja.
-- **requests**: llamada HTTP al endpoint
-  `https://generativelanguage.googleapis.com/v1beta/models/<modelo>:generateContent`
-  con cabecera `x-goog-api-key`.
-- **Gemini REST**: `systemInstruction` con la personalidad de Sparky,
-  `contents` con el historial normalizado y `generationConfig`
-  (`temperature: 0.8`, `maxOutputTokens: 1024`).
-- **gunicorn**: servidor de producción para la nube.
-- **HTML/CSS/JS vanilla**: burbujas, animaciones, acciones rápidas, envío con
-  `fetch('/chat')`, Enter para enviar y Shift+Enter para salto de línea.
+- **Python 3 + Flask 3.x**: servidor web y plantillas Jinja.
+- **requests**: llamadas HTTP a **Gemini REST** y a **Supabase REST**
+  (`/rest/v1/tareas`).
+- **gunicorn**: servidor de producción para despliegue.
+- **HTML/CSS/JS vanilla**: `localStorage` para `session_id`, Flexbox en
+  `.burbuja` / `.msg.user`, acciones rápidas conectadas a `POST /chat`.
 - **GitHub Actions** (`.github/workflows/build.yml`): instala dependencias,
-  comprueba la sintaxis y verifica que `GET /` responda 200.
-
-Fragmento clave del endpoint:
-
-```python
-@app.post("/chat")
-def chat():
-    datos = request.get_json(silent=True) or {}
-    mensaje = " ".join(str(datos.get("mensaje", "")).split())[:4000]
-    if not mensaje:
-        return jsonify({"error": "Escribe un mensaje para Sparky."}), 400
-    respuesta = preguntar_a_sparky(mensaje, datos.get("historial"))
-    return jsonify({"respuesta": respuesta})
-```
+  comprueba la sintaxis de `app.py` y verifica que `GET /` responda 200.
 
 ## 4. Guía de uso y compilación
 
@@ -92,19 +83,11 @@ def chat():
 ```bash
 cd ~/sparky-web
 pip install -r requirements.txt
-cp .env.example .env      # coloca tu GEMINI_API_KEY
+cp .env.example .env      # completa GEMINI_API_KEY, SUPABASE_URL y SUPABASE_KEY
 python app.py
 ```
 
 Abrir `http://localhost:5000`.
-
-### Probar el endpoint
-
-```bash
-curl -X POST http://localhost:5000/chat \
-  -H "Content-Type: application/json" \
-  -d '{"mensaje": "Hola Sparky"}'
-```
 
 ### Desplegar en la nube
 
@@ -112,16 +95,9 @@ curl -X POST http://localhost:5000/chat \
 gunicorn -w 2 -b 0.0.0.0:$PORT app:app
 ```
 
-El APK y el AAB **no aplican** a este proyecto: es una aplicación web Flask, no
-una app Android. La validación equivalente se ejecuta en GitHub Actions
-(`.github/workflows/build.yml`).
+Configurar `GEMINI_API_KEY`, `GEMINI_MODEL`, `SUPABASE_URL` y `SUPABASE_KEY`
+como variables de entorno del servicio.
 
-### Repositorio
-
-Aún no hay remoto de GitHub configurado en esta carpeta (repo local inicializado
-con Git). Al crear el repositorio remoto:
-
-```bash
-git remote add origin <URL_DEL_REPO>
-git push -u origin main
-```
+> Nota sobre APK/AAB: este proyecto es una aplicación web Flask (no una app
+> Android), por lo que la validación automática en la nube se realiza mediante
+> `.github/workflows/build.yml`.
