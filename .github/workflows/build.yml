@@ -1,0 +1,26 @@
+name: Validar Sparky Web
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Comprobar sintaxis y respuesta de la portada
+        run: |
+          python -m py_compile app.py
+          python -c "from app import app; cliente = app.test_client(); assert cliente.get('/').status_code == 200"
