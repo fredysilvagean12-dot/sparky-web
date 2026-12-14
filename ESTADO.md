@@ -19,27 +19,24 @@
       - Integración real con Supabase REST (`requests`) sobre la tabla `tareas`
         filtrando por `session_id`: `Ver Tareas`, flujo en dos pasos de
         `Nueva Tarea`, `completar tarea N`, `borrar tarea N` y `Menu`.
-- [x] Pruebas reales ejecutadas contra `http://localhost:5000` y Supabase:
-      - `GET /` → 200.
-      - Creación, consulta, aislamiento entre usuarios, completado (`PATCH`) y
-        borrado (`DELETE`) de tarea real en Supabase → OK.
-      - Respuesta de Gemini como Sparky → OK.
-- [x] Documentación actualizada (`REPORTE_PROYECTO.md` y `ESTADO.md`) y cambios
-      guardados en Git.
+- [x] Preparación para Render y GitHub:
+      - `render.yaml` añadido con `buildCommand` y `startCommand` (`gunicorn`).
+      - Repositorio creado en GitHub (`https://github.com/fredysilvagean12-dot/sparky-web`)
+        y rama `main` subida sin `.env` ni logs.
 
 ## 2. Archivos modificados
 
-- `.env` (no versionado; incluye `SUPABASE_URL` y `SUPABASE_KEY`)
-- `.env.example` (añadidas `SUPABASE_URL=` y `SUPABASE_KEY=`)
-- `app.py` (integración Supabase REST + comandos de tareas + prompt Sparky)
-- `templates/index.html` (`session_id` en `localStorage`, arreglo de `.msg.user`,
-  mensaje inicial y botones rápidos conectados)
+- `render.yaml` (nuevo, configuración para Render)
+- `.env` (no versionado)
+- `.env.example`
+- `app.py`
+- `templates/index.html`
 - `REPORTE_PROYECTO.md`
 - `ESTADO.md`
 
 ## 3. Siguiente paso exacto
 
-1. Si deseas publicar en GitHub, configura un remoto y sube la rama:
-   `git remote add origin <URL_DEL_REPO> && git push -u origin main`
-2. El servidor local quedó corriendo en el puerto 5000 (`http://localhost:5000`)
-   para pruebas inmediatas.
+1. En [Render](https://dashboard.render.com), crea un **New Web Service** (o
+   **Blueprint**) conectando el repositorio `fredysilvagean12-dot/sparky-web`.
+2. Configura las 4 variables de entorno en Render (`GEMINI_API_KEY`,
+   `GEMINI_MODEL`, `SUPABASE_URL`, `SUPABASE_KEY`) y despliega.

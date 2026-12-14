@@ -48,6 +48,7 @@ sparky-web/
 ├── .env.example                # Plantilla de variables de entorno
 ├── .gitignore                  # Excluye .env, __pycache__, logs
 ├── .github/workflows/build.yml # Validación automática en GitHub Actions
+├── render.yaml                 # Configuración lista para despliegue en Render
 ├── sparky.log                  # Log del servidor local (no se versiona)
 ├── REPORTE_PROYECTO.md         # Este documento
 └── ESTADO.md                   # Estado del proyecto y siguiente paso
