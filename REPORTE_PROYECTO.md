@@ -49,6 +49,7 @@ sparky-web/
 ├── .gitignore                  # Excluye .env, __pycache__, logs
 ├── .github/workflows/build.yml # Validación automática en GitHub Actions
 ├── render.yaml                 # Configuración lista para despliegue en Render
+├── vercel.json                 # Configuración lista para despliegue en Vercel
 ├── sparky.log                  # Log del servidor local (no se versiona)
 ├── REPORTE_PROYECTO.md         # Este documento
 └── ESTADO.md                   # Estado del proyecto y siguiente paso
